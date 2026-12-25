@@ -14,11 +14,12 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
-// Browsers only allow sound after a click or key press, so the game waits for one.
+// Browsers only allow sound after a tap, click or key press, so the game waits for one.
 // Listening from the start means a press during loading counts too.
 const pressed = new Promise(resolve => {
   addEventListener('keydown', resolve, { once: true });
   addEventListener('click', resolve, { once: true });
+  addEventListener('pointerup', resolve, { once: true }); // a swipe is not a click
 });
 
 // Stop the arrow keys from scrolling the page the game is embedded in
@@ -30,10 +31,27 @@ const { getAssemblyExports, getConfig, runMain } = await dotnet
 await runMain();
 const game = (await getAssemblyExports(getConfig().mainAssemblyName)).PacManGame.Program;
 
-start.textContent = 'PRESS ANY KEY';
+start.textContent = matchMedia('(pointer: coarse)').matches ? 'TAP TO START\n\nSWIPE TO MOVE' : 'PRESS ANY KEY';
 await pressed;
 start.remove();
 game.Start(Number(localStorage.getItem(KEY)) || 0);
+
+// Touch: swipe anywhere to turn. It counts as soon as the finger has moved far enough, and then
+// measures again from there, so one long drag can steer through several corners.
+const SWIPE = 24; // CSS pixels
+let finger = null;
+addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse') finger = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId !== finger?.id) return;
+  const dx = e.clientX - finger.x, dy = e.clientY - finger.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return;
+  if (Math.abs(dx) > Math.abs(dy)) game.Steer(Math.sign(dx), 0);
+  else game.Steer(0, Math.sign(dy));
+  finger.x = e.clientX;
+  finger.y = e.clientY;
+});
 
 addEventListener('visibilitychange', () => {
   // Frames stop in a hidden tab, so silence the audio with them

@@ -26,6 +26,10 @@ namespace PacManGame
                 Game.NewGame();
         }
 
+        /// <summary>A swipe: one of x and y is -1 or 1, the other is 0. Down is positive.</summary>
+        [JSExport]
+        internal static void Steer(int x, int y) => Game.Steer(new Vector2D(x, y));
+
         [JSExport]
         internal static int GetHighScore() => Game.HighScore;
     }

@@ -18,6 +18,8 @@ Got most of the groundwork from [The Pac-Man Dossier by Jamey Pittman](https://p
 
 This branch is only the browser version: the same C#, compiled to WebAssembly. Every push to it deploys to GitHub Pages. The desktop game lives on `main`.
 
+Play with the arrow keys or WASD. On a touchscreen, swipe anywhere to turn.
+
 Run it locally (`wasm-tools` is a one-time install):
 
 ```

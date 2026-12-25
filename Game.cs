@@ -266,6 +266,9 @@ namespace PacManGame
             || !transitionState.Equals(LevelTransitionState.None)
             || !Timers.IsPaused(TimerType.LevelEnd);
 
+        /// <summary>Asks Pac-Man to turn as soon as he can, for controls other than the keyboard.</summary>
+        public static void Steer(Vector2D direction) => pacman.ChangeBufferDirection(direction);
+
         static void HandleInput(PacMan pacman)
         {
             if (Raylib.IsKeyDown(KeyboardKey.Up) || Raylib.IsKeyDown(KeyboardKey.W))

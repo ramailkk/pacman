@@ -6,11 +6,12 @@
   <title>Pac-Man</title>
   <link rel="icon" href="icon.png">
   <style>
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-    body { display: grid; place-items: center; }
+    /* touch-action: swipes steer Pac-Man, so they must not scroll, zoom or refresh the page */
+    html, body { margin: 0; height: 100dvh; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: none; }
+    body { display: grid; grid: 100% / 100%; place-items: center; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     #canvas, #start { grid-area: 1 / 1; }
     #canvas { image-rendering: pixelated; outline: none; } /* sized by main.js */
-    #start { z-index: 1; color: #ff0; font: 20px monospace; background: none; border: 0; padding: 2em; cursor: pointer; }
+    #start { z-index: 1; color: #ff0; font: 20px monospace; background: none; border: 0; padding: 2em; cursor: pointer; white-space: pre-line; }
   </style>
   <script type="importmap"></script>
   <script type="module" src="main.js"></script>
