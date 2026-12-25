@@ -36,58 +36,31 @@ namespace PacManGame
         static bool isSirenPlaying;
         static MusicType currentSirenType;
 
+        static string SoundPath(string name) =>
+            $"{Constants.Paths.SoundsDirectory}/{name}{Constants.Paths.SoundExtension}";
+
         public static void Initialize()
         {
             Raylib.InitAudioDevice();
 
             // Load sound effects
-            sounds[SfxType.EatDot0] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/eat_dot_0.wav"
-            );
-            sounds[SfxType.EatDot1] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/eat_dot_1.wav"
-            );
-            sounds[SfxType.EatGhost] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/eat_ghost.wav"
-            );
-            sounds[SfxType.EatFruit] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/eat_fruit.wav"
-            );
-            sounds[SfxType.ExtraLife] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/extend.wav"
-            );
-            sounds[SfxType.Death0] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/death_0.wav"
-            );
-            sounds[SfxType.Death1] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/death_1.wav"
-            );
-            sounds[SfxType.Start] = Raylib.LoadSound(
-                Constants.Paths.SoundsDirectory + "/start.wav"
-            );
+            sounds[SfxType.EatDot0] = Raylib.LoadSound(SoundPath("eat_dot_0"));
+            sounds[SfxType.EatDot1] = Raylib.LoadSound(SoundPath("eat_dot_1"));
+            sounds[SfxType.EatGhost] = Raylib.LoadSound(SoundPath("eat_ghost"));
+            sounds[SfxType.EatFruit] = Raylib.LoadSound(SoundPath("eat_fruit"));
+            sounds[SfxType.ExtraLife] = Raylib.LoadSound(SoundPath("extend"));
+            sounds[SfxType.Death0] = Raylib.LoadSound(SoundPath("death_0"));
+            sounds[SfxType.Death1] = Raylib.LoadSound(SoundPath("death_1"));
+            sounds[SfxType.Start] = Raylib.LoadSound(SoundPath("start"));
 
             // Load music streams (sirens)
-            music[MusicType.Siren0] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/siren0_full.wav"
-            );
-            music[MusicType.Siren1] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/siren1.wav"
-            );
-            music[MusicType.Siren2] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/siren2_full.wav"
-            );
-            music[MusicType.Siren3] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/siren3_full.wav"
-            );
-            music[MusicType.Siren4] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/siren4_full.wav"
-            );
-            music[MusicType.Fright] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/fright_full.wav"
-            );
-            music[MusicType.Eyes] = Raylib.LoadMusicStream(
-                Constants.Paths.SoundsDirectory + "/eyes_full.wav"
-            );
+            music[MusicType.Siren0] = Raylib.LoadMusicStream(SoundPath("siren0_full"));
+            music[MusicType.Siren1] = Raylib.LoadMusicStream(SoundPath("siren1"));
+            music[MusicType.Siren2] = Raylib.LoadMusicStream(SoundPath("siren2_full"));
+            music[MusicType.Siren3] = Raylib.LoadMusicStream(SoundPath("siren3_full"));
+            music[MusicType.Siren4] = Raylib.LoadMusicStream(SoundPath("siren4_full"));
+            music[MusicType.Fright] = Raylib.LoadMusicStream(SoundPath("fright_full"));
+            music[MusicType.Eyes] = Raylib.LoadMusicStream(SoundPath("eyes_full"));
         }
 
         public static void UpdateSiren()

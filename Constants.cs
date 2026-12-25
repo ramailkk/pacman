@@ -19,6 +19,7 @@ namespace PacManGame
             public const string EmptyBoard = "assets/sprites/empty_board.png";
             public const string WhiteBoard = "assets/sprites/white_board.png";
             public const string SoundsDirectory = "assets/sounds";
+            public const string SoundExtension = ".wav";
             public const string SaveDirectory = "save";
             public const string HighScoreFile = SaveDirectory + "/highscore.txt";
         }
