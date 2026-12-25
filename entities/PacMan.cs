@@ -1,16 +1,13 @@
-using System.ComponentModel.Design;
-using Raylib_cs;
-
 namespace PacManGame
 {
-    public class PacMan : Actor
+    public sealed class PacMan : Actor
     {
         public int LIVES;
         public int MULT;
         public int EatenGhostsCounter;
         public Vector2D bufferDirection;
-        public List<Ghost> ghosts;
-        public LevelTimer timer;
+        public List<Ghost> ghosts = null!; // set by SetGhosts
+        public Schedule schedule = null!; // set by SetTimer
         public Fruit Fruit;
         public int EatenDotCounter;
         public int FreezeFramesRemaining;
@@ -20,12 +17,14 @@ namespace PacManGame
         private bool centering;
         private float cornerCenterX;
         private float cornerCenterY;
-        public PacMan(int x, int y, Board board, Fruit fruit) : base(x, y, board)
+
+        public PacMan(int x, int y, Board board, Fruit fruit)
+            : base(x, y, board)
         {
             Fruit = fruit;
-            this.Initialize();
+            Initialize();
             HasExtraLife = false;
-            LIVES = 3;
+            LIVES = Constants.Gameplay.StartingLives;
         }
 
         public override void Initialize()
@@ -44,8 +43,8 @@ namespace PacManGame
             Fruit.Update();
             CheckSpeed();
             Move(Frozen);
-            // CheckConsumables();
         }
+
         public void Move(bool Frozen)
         {
             if (Frozen)
@@ -59,16 +58,15 @@ namespace PacManGame
                     return;
                 }
                 DecideDirection();
-                // Calculate new pixel position based on direction
                 float newPixelX = PixelPosX + direction.X;
                 float newPixelY = PixelPosY + direction.Y;
                 (newPixelX, newPixelY) = CheckForTunnel(newPixelX, newPixelY);
 
-                if (base.IsValidMove(direction))
+                if (IsValidMove(direction))
                 {
                     PixelPosX = newPixelX;
                     PixelPosY = newPixelY;
-                    // crip walking my boy here..on the set
+                    // important logic for aesthetic purposes
                     if (centering)
                     {
                         if (direction.X == 0)
@@ -88,9 +86,11 @@ namespace PacManGame
                 CheckConsumables();
             }
         }
+
         public void CheckFreezeFrames()
         {
-            if (FreezeFramesRemaining > 0) FreezeFramesRemaining--;
+            if (FreezeFramesRemaining > 0)
+                FreezeFramesRemaining--;
         }
 
         public void DecideDirection()
@@ -99,8 +99,9 @@ namespace PacManGame
                 return;
             if (IsValidMove(bufferDirection))
             {
-                isCornerTurn = !bufferDirection.Equals(direction)
-                                && !bufferDirection.Equals(direction.Reverse());
+                isCornerTurn =
+                    !bufferDirection.Equals(direction)
+                    && !bufferDirection.Equals(direction.Reverse());
                 if (isCornerTurn)
                 {
                     centering = true;
@@ -111,14 +112,17 @@ namespace PacManGame
                 ChangeBufferDirection(Vector2D.Zero);
             }
         }
+
         public void ChangeBufferDirection(Vector2D bufferDirection)
         {
             this.bufferDirection = bufferDirection;
         }
+
         protected override bool IsTileWalkable(Tile tile)
         {
             return tile.IsWalkableForPacMan();
         }
+
         public (int TileX, int TileY) GetPacManTile()
         {
             return ConvertPixelToTile(PixelPosX, PixelPosY);
@@ -128,32 +132,38 @@ namespace PacManGame
         {
             this.ghosts = ghosts;
         }
-        public void SetTimer(LevelTimer timer)
+
+        public void SetTimer(Schedule schedule)
         {
-            this.timer = timer;
+            this.schedule = schedule;
         }
+
         public void CheckGhostCollisions()
         {
             foreach (var ghost in ghosts)
             {
-                if (this.IsCollisionWithActor(ghost))
+                if (IsCollisionWithActor(ghost))
                 {
                     if (ghost.CurrentMode.Equals(ModeType.Fright))
                     {
-                        SoundManager.Play(SfxType.EatGhost);
+                        Audio.Play(SfxType.EatGhost);
                         ghost.DeathState = DiedTransitionState.JustDied;
                         ghost.UpdateMode(ModeType.Dead);
                         ghost.UpdateGhostHouseState(GhostHouseState.Enter);
                         ghost.justDied = true;
-                        board.Score += 200 * (int)Math.Pow(2, MULT);
-                        MULT++; //Reset this back to 1 when Fright is Intiaited 
+                        board.Score += Constants.Scoring.GhostBasePoints * (int)Math.Pow(2, MULT);
+                        MULT++;
                         EatenGhostsCounter++;
 
-                        // Moving ghost to the end of the list so it gets rendered at the end
+                        // moving ghost to the end of the list so it gets rendered at the end
                         ghosts.Remove(ghost);
                         ghosts.Add(ghost);
                     }
-                    else if (!ghost.CurrentMode.Equals(ModeType.Fright) && !ghost.CurrentMode.Equals(ModeType.Dead) && !HasDied)
+                    else if (
+                        !ghost.CurrentMode.Equals(ModeType.Fright)
+                        && !ghost.CurrentMode.Equals(ModeType.Dead)
+                        && !HasDied
+                    )
                     {
                         LIVES--;
                         HasDied = true;
@@ -165,12 +175,12 @@ namespace PacManGame
 
         public void ResetGame()
         {
-            this.Initialize();
+            Initialize();
             foreach (var ghost in ghosts)
             {
                 ghost.Initialize();
             }
-            timer.Initialize();
+            schedule.Initialize();
         }
 
         public void ResetForNextLevel()
@@ -178,30 +188,32 @@ namespace PacManGame
             EatenDotCounter = 0;
             Fruit.ResetForNextLevel();
             board.SetupNextLevel();
-            timer.CurrentLevel++;
+            schedule.CurrentLevel++;
             ResetGame();
         }
+
         public void CheckSpeed()
         {
             int Level = board.LEVEL;
-            if (timer.IsFrightMode())
-                speed = LevelSpecs.GetEntry(Level, LevelSpecs.FrightPacManSpeed);
+            if (schedule.IsFrightMode())
+                speed = Levels.GetEntry(Level, Levels.FrightPacManSpeed);
             else
-                speed = LevelSpecs.GetEntry(Level, LevelSpecs.PacManSpeed);
+                speed = Levels.GetEntry(Level, Levels.PacManSpeed);
         }
+
         public void CheckConsumables()
         {
             (int tileX, int tileY) = ConvertPixelToTile(this.PixelPosX, this.PixelPosY);
-            Tile tile = this.board.Grid[tileY, tileX];
+            Tile tile = board.Grid[tileY, tileX];
 
             if (tile.HasPowerPellet())
             {
                 board.ClearTile(tileX, tileY);
-                FreezeFramesRemaining = 3;
+                FreezeFramesRemaining = Constants.Gameplay.PowerPelletFreezeFrames;
                 EatenDotCounter++;
                 EatenGhostsCounter = 0;
                 MULT = 1;
-                timer.InitiateFrightTimer();
+                schedule.InitiateFrightTimer();
                 foreach (var ghost in ghosts)
                 {
                     if (!ghost.CurrentMode.Equals(ModeType.Dead))
@@ -212,29 +224,28 @@ namespace PacManGame
             else if (tile.HasDot())
             {
                 board.ClearTile(tileX, tileY);
-                FreezeFramesRemaining = 1;
+                FreezeFramesRemaining = Constants.Gameplay.DotFreezeFrames;
                 EatenDotCounter++;
                 board.UpdateDotScore();
-                SoundManager.PlayWaka();
+                Audio.PlayWaka();
             }
-            else if (Fruit.IsActive())
+            else if (Fruit.IsActive)
             {
-                // Remember to change this for MS PACMAN
-                // int pixelDistX = Math.Abs(this.PixelPosX - Fruit.PixelPosX);
                 if (PixelPosX == Fruit.PixelPosX && PixelPosY == Fruit.PixelPosY)
                 {
-                    SoundManager.Play(SfxType.EatFruit);
+                    Audio.Play(SfxType.EatFruit);
                     Fruit.SetInActive(true);
                     board.UpdateFruitScore();
                 }
             }
-            if (board.Score >= 10000 && !HasExtraLife)
+            if (board.Score >= Constants.Scoring.ExtraLifeScore && !HasExtraLife)
             {
-                SoundManager.Play(SfxType.ExtraLife);
+                Audio.Play(SfxType.ExtraLife);
                 LIVES++;
                 HasExtraLife = true;
             }
         }
+
         public bool IsGhostDead()
         {
             foreach (var ghost in ghosts)
@@ -244,6 +255,7 @@ namespace PacManGame
             }
             return false;
         }
+
         public bool IsGhostRunningToHome()
         {
             foreach (var ghost in ghosts)
@@ -253,6 +265,7 @@ namespace PacManGame
             }
             return false;
         }
+
         public bool IsGameOver()
         {
             return LIVES == 0;

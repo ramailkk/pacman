@@ -4,13 +4,16 @@ namespace PacManGame
 {
     public enum SfxType
     {
-        EatDot_0, EatDot_1,
-        Death_0, Death_1,
+        EatDot0,
+        EatDot1,
+        Death0,
+        Death1,
         EatGhost,
         EatFruit,
         ExtraLife,
         Start,
     }
+
     public enum MusicType
     {
         Siren0,
@@ -19,9 +22,10 @@ namespace PacManGame
         Siren3,
         Siren4,
         Fright,
-        Eyes
+        Eyes,
     }
-    public static class SoundManager
+
+    public static class Audio
     {
         static readonly Dictionary<SfxType, Sound> sounds = new();
         static readonly Dictionary<MusicType, Music> music = new();
@@ -29,31 +33,61 @@ namespace PacManGame
         static Sound? currentSound;
         static SfxType? currentSoundType;
         static Music? currentSiren;
-        static bool isSirenPlaying = false;
+        static bool isSirenPlaying;
         static MusicType currentSirenType;
+
         public static void Initialize()
         {
             Raylib.InitAudioDevice();
 
             // Load sound effects
-            sounds[SfxType.EatDot_0] = Raylib.LoadSound("assets/sounds/eat_dot_0.wav");
-            sounds[SfxType.EatDot_1] = Raylib.LoadSound("assets/sounds/eat_dot_1.wav");
-            sounds[SfxType.EatGhost] = Raylib.LoadSound("assets/sounds/eat_ghost.wav");
-            sounds[SfxType.EatFruit] = Raylib.LoadSound("assets/sounds/eat_fruit.wav");
-            sounds[SfxType.ExtraLife] = Raylib.LoadSound("assets/sounds/extend.wav");
-            sounds[SfxType.Death_0] = Raylib.LoadSound("assets/sounds/death_0.wav");
-            sounds[SfxType.Death_1] = Raylib.LoadSound("assets/sounds/death_1.wav");
-            sounds[SfxType.Start] = Raylib.LoadSound("assets/sounds/start.wav");
+            sounds[SfxType.EatDot0] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/eat_dot_0.wav"
+            );
+            sounds[SfxType.EatDot1] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/eat_dot_1.wav"
+            );
+            sounds[SfxType.EatGhost] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/eat_ghost.wav"
+            );
+            sounds[SfxType.EatFruit] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/eat_fruit.wav"
+            );
+            sounds[SfxType.ExtraLife] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/extend.wav"
+            );
+            sounds[SfxType.Death0] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/death_0.wav"
+            );
+            sounds[SfxType.Death1] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/death_1.wav"
+            );
+            sounds[SfxType.Start] = Raylib.LoadSound(
+                Constants.Paths.SoundsDirectory + "/start.wav"
+            );
 
             // Load music streams (sirens)
-            music[MusicType.Siren0] = Raylib.LoadMusicStream("assets/sounds/siren0_full.wav");
-            music[MusicType.Siren1] = Raylib.LoadMusicStream("assets/sounds/siren1.wav");
-            music[MusicType.Siren2] = Raylib.LoadMusicStream("assets/sounds/siren2_full.wav");
-            music[MusicType.Siren3] = Raylib.LoadMusicStream("assets/sounds/siren3_full.wav");
-            music[MusicType.Siren4] = Raylib.LoadMusicStream("assets/sounds/siren4_full.wav");
-            music[MusicType.Fright] = Raylib.LoadMusicStream("assets/sounds/fright_full.wav");
-            music[MusicType.Eyes] = Raylib.LoadMusicStream("assets/sounds/eyes_full.wav");
-
+            music[MusicType.Siren0] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/siren0_full.wav"
+            );
+            music[MusicType.Siren1] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/siren1.wav"
+            );
+            music[MusicType.Siren2] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/siren2_full.wav"
+            );
+            music[MusicType.Siren3] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/siren3_full.wav"
+            );
+            music[MusicType.Siren4] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/siren4_full.wav"
+            );
+            music[MusicType.Fright] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/fright_full.wav"
+            );
+            music[MusicType.Eyes] = Raylib.LoadMusicStream(
+                Constants.Paths.SoundsDirectory + "/eyes_full.wav"
+            );
         }
 
         public static void UpdateSiren()
@@ -64,7 +98,6 @@ namespace PacManGame
 
         public static void PlaySiren(MusicType type)
         {
-
             if (isSirenPlaying && currentSiren.HasValue && currentSirenType == type)
                 return;
 
@@ -92,9 +125,7 @@ namespace PacManGame
         public static void Play(SfxType type)
         {
             if (currentSound.HasValue && Raylib.IsSoundPlaying(currentSound.Value))
-            {
-                // Let the extra-life jingle finish on its own instead of getting
-                // cut off by the next waka/eat sound a frame or two later.
+            { // allow extra point sound to not conflict other points
                 if (currentSoundType == SfxType.ExtraLife && type != SfxType.ExtraLife)
                     return;
                 Raylib.StopSound(currentSound.Value);
@@ -108,7 +139,7 @@ namespace PacManGame
 
         public static void PlayWaka()
         {
-            Play(DotToggle ? SfxType.EatDot_0 : SfxType.EatDot_1);
+            Play(DotToggle ? SfxType.EatDot0 : SfxType.EatDot1);
             DotToggle = !DotToggle;
         }
 

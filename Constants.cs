@@ -36,6 +36,8 @@ namespace PacManGame
         {
             public const int StartingLives = 3;
             public const int RngSeed = 12345;
+            public const int MaxLevel = 21;
+            public const int FinalScheduleLevel = 5;
             public const int DotFreezeFrames = 1;
             public const int PowerPelletFreezeFrames = 3;
         }
@@ -57,7 +59,6 @@ namespace PacManGame
 
             /// <summary>Middle of the ghost house, directly below the door.</summary>
             public static readonly (int X, int Y) GhostHouseCenter = (13, 17);
-
             public static readonly (int X, int Y) BlinkyStart = (13, 14);
             public static readonly (int X, int Y) PinkyStart = (13, 17);
             public static readonly (int X, int Y) InkyStart = (11, 17);
@@ -98,8 +99,6 @@ namespace PacManGame
 
         public static class Audio
         {
-            // The siren speeds up as the maze empties. Siren N plays once the remaining
-            // dot count drops to or below SirenNStartsAt; Siren0 plays above Siren1StartsAt.
             public const int Siren1StartsAt = 104;
             public const int Siren2StartsAt = 76;
             public const int Siren3StartsAt = 34;
@@ -135,8 +134,19 @@ namespace PacManGame
             public const int FrightFlashFrames = 14;
         }
 
+        /// <summary>Indexes into Pac-Man's sprite frames.</summary>
+        public static class PacManFrames
+        {
+            public const int ClosedMouth = 2;
+            public const int AgainstWall = 1;
+        }
+
         public static class Hud
         {
+            public const int ScoreRow = 1;
+            public const int ScoreCol = 2;
+            public const int HighScoreCol = 10;
+
             /// <summary>Tile row of the lives / fruit strip under the maze.</summary>
             public const int BottomRow = 34;
             public const int LivesStartCol = 3;

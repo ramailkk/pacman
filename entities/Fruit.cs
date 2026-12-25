@@ -2,39 +2,56 @@ namespace PacManGame
 {
     public enum FruitType
     {
-        Cherries, Strawberry, Peach, Apple, Grapes, Galaxian, Bell, Key
+        Cherries,
+        Strawberry,
+        Peach,
+        Apple,
+        Grapes,
+        Galaxian,
+        Bell,
+        Key,
     }
+
     public class Fruit
     {
         public float PixelPosX;
         public float PixelPosY;
         public int FruitTimer;
-        public bool isActive;
+        public bool IsActive { get; private set; }
         public int PointsTimer;
         public Random random;
         public Board Board;
         public bool hasShown1;
         public bool hasShown2;
+
         public Fruit(int tilePosX, int tilePosY, Board board)
         {
             Board = board;
             (PixelPosX, PixelPosY) = ConvertTileToPixel(tilePosX, tilePosY);
             PixelPosX += Board.TileWidth / 2f;
-            isActive = false;
+            IsActive = false;
             FruitTimer = 0;
             random = new Random();
         }
 
         public void Update()
         {
-            if (!isActive)
+            if (!IsActive)
             {
-                if (Board.TotalDots - Board.RemainingDots == 70 && !hasShown1)
+                if (
+                    Board.TotalDots - Board.RemainingDots
+                        == Constants.FruitBonus.FirstSpawnDotsEaten
+                    && !hasShown1
+                )
                 {
                     hasShown1 = true;
                     SetActive();
                 }
-                else if (Board.TotalDots - Board.RemainingDots == 170 && !hasShown2)
+                else if (
+                    Board.TotalDots - Board.RemainingDots
+                        == Constants.FruitBonus.SecondSpawnDotsEaten
+                    && !hasShown2
+                )
                 {
                     hasShown2 = true;
                     SetActive();
@@ -50,6 +67,7 @@ namespace PacManGame
             if (PointsTimer > 0)
                 PointsTimer--;
         }
+
         public void ResetForNextLevel()
         {
             SetInActive(false);
@@ -57,26 +75,32 @@ namespace PacManGame
             hasShown1 = false;
             hasShown2 = false;
         }
-        public bool IsActive()
-        {
-            return isActive;
-        }
+
         public void SetActive()
         {
             PointsTimer = 0;
-            isActive = true;
-            FruitTimer = (int)((9.0 + (random.NextDouble())) * 60);
+            IsActive = true;
+            FruitTimer = (int)(
+                (
+                    Constants.FruitBonus.MinVisibleSeconds
+                    + random.NextDouble() * Constants.FruitBonus.VisibleJitterSeconds
+                ) * Constants.Display.TargetFps
+            );
         }
+
         public void SetInActive(bool isEaten)
         {
-            isActive = false;
+            IsActive = false;
             if (isEaten)
-                PointsTimer = 120;
+                PointsTimer = Constants.FruitBonus.PointsDisplayFrames;
         }
+
         public (float pixelX, float pixelY) ConvertTileToPixel(int tileX, int tileY)
         {
-            return ((tileX * Board.TileWidth) + (Board.TileWidth / 2f),
-                    (tileY * Board.TileHeight) + (Board.TileHeight / 2f));
+            return (
+                (tileX * Board.TileWidth) + (Board.TileWidth / 2f),
+                (tileY * Board.TileHeight) + (Board.TileHeight / 2f)
+            );
         }
     }
 }

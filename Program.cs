@@ -4,56 +4,111 @@ using Raylib_cs;
 
 namespace PacManGame
 {
-    enum LevelTransitionState { None, LevelEnding, LevelStarting }
-    class Program
+    enum LevelTransitionState
     {
-        static bool isFrozen = false; // to ensure all entities remain in place
-        static bool ResetGame = false; // flag for reseting games
-        static int PacManAnimFrameIndex = 2; // to switch pacmans sprite animation where 2 is the starting circle
-        static int GhostAnimFrameIndex;  // to switch ghosts sprite animation 
-        static bool playDeathAnim = false; // to play pacmans death animation
+        None,
+        LevelEnding,
+        LevelStarting,
+    }
+
+    static class Program
+    {
+        static bool isFrozen; // to ensure all entities remain in place
+        static bool ResetGame; // flag for reseting games
+        static int PacManAnimFrameIndex = Constants.PacManFrames.ClosedMouth; // to switch pacmans sprite animation
+        static int GhostAnimFrameIndex; // to switch ghosts sprite animation
+        static bool playDeathAnim; // to play pacmans death animation
         static LevelTransitionState transitionState = LevelTransitionState.None;
-        static void Main(string[] args)
-        {   
-            Board board = new(LevelSpecs.board, GameDraw.TileSize, GameDraw.TileSize);
-            
-            Fruit fruit = new Fruit(13, 26, board);
-            PacMan pacman = new PacMan(13, 26, board, fruit);
-            Ghost blinky = new Ghost(13, 14, board, 26, 0, pacman, GhostType.Blinky);
-            Ghost pinky = new Ghost(13, 17, board, 3, 0, pacman, GhostType.Pinky);
-            Ghost inky = new Ghost(11, 17, board, 28, 35, pacman, GhostType.Inky);
-            Ghost clyde = new Ghost(15, 17, board, 0, 35, pacman, GhostType.Clyde);
+        
+        // TODO: Work on this Main function, include breaking bits and also simplifying the timer/sound logic  
+        static void Main()
+        {
+            Board board = new(Levels.board, Constants.Display.TileSize, Constants.Display.TileSize);
+
+            Fruit fruit = new Fruit(
+                Constants.Tiles.FruitSpawn.X,
+                Constants.Tiles.FruitSpawn.Y,
+                board
+            );
+            PacMan pacman = new PacMan(
+                Constants.Tiles.PacManStart.X,
+                Constants.Tiles.PacManStart.Y,
+                board,
+                fruit
+            );
+            Ghost blinky = new Ghost(
+                Constants.Tiles.BlinkyStart.X,
+                Constants.Tiles.BlinkyStart.Y,
+                board,
+                Constants.Tiles.BlinkyScatter.X,
+                Constants.Tiles.BlinkyScatter.Y,
+                pacman,
+                GhostType.Blinky
+            );
+            Ghost pinky = new Ghost(
+                Constants.Tiles.PinkyStart.X,
+                Constants.Tiles.PinkyStart.Y,
+                board,
+                Constants.Tiles.PinkyScatter.X,
+                Constants.Tiles.PinkyScatter.Y,
+                pacman,
+                GhostType.Pinky
+            );
+            Ghost inky = new Ghost(
+                Constants.Tiles.InkyStart.X,
+                Constants.Tiles.InkyStart.Y,
+                board,
+                Constants.Tiles.InkyScatter.X,
+                Constants.Tiles.InkyScatter.Y,
+                pacman,
+                GhostType.Inky
+            );
+            Ghost clyde = new Ghost(
+                Constants.Tiles.ClydeStart.X,
+                Constants.Tiles.ClydeStart.Y,
+                board,
+                Constants.Tiles.ClydeScatter.X,
+                Constants.Tiles.ClydeScatter.Y,
+                pacman,
+                GhostType.Clyde
+            );
             inky.SetBlinky(blinky);
             List<Ghost> ghosts = [blinky, inky, clyde, pinky];
-            LevelTimer timer = new LevelTimer(ghosts, board.LEVEL);
-            
-            pacman.SetGhosts(ghosts);
-            pacman.SetTimer(timer);
-            
-            TimerManager.Initialize();
-            SoundManager.Initialize();
-            
-            int screenWidth = (int)(board.Grid.GetLength(1) * GameDraw.TileSize * GameDraw.DrawScale);
-            int screenHeight = (int)(board.Grid.GetLength(0) * GameDraw.TileSize * GameDraw.DrawScale);
+            Schedule schedule = new Schedule(ghosts, board.LEVEL);
 
-            Raylib.InitWindow(screenWidth, screenHeight, "Pac-Man");
-            Image icon = Raylib.LoadImage("assets/icons/Pacman.png");
+            pacman.SetGhosts(ghosts);
+            pacman.SetTimer(schedule);
+
+            Timers.Initialize();
+            Audio.Initialize();
+
+            int screenWidth = (int)(
+                board.Grid.GetLength(1) * Constants.Display.TileSize * Constants.Display.DrawScale
+            );
+            int screenHeight = (int)(
+                board.Grid.GetLength(0) * Constants.Display.TileSize * Constants.Display.DrawScale
+            );
+
+            Raylib.InitWindow(screenWidth, screenHeight, Constants.Display.WindowTitle);
+            Image icon = Raylib.LoadImage(Constants.Paths.Icon);
             Raylib.SetWindowIcon(icon);
             Raylib.UnloadImage(icon);
-            Raylib.SetTargetFPS(60);
-            GameDraw.InitBoardTexture(board);
+            Raylib.SetTargetFPS(Constants.Display.TargetFps);
+            Renderer.InitBoardTexture(board);
             EnableDarkTitleBar();
 
-            SoundManager.Play(SfxType.Start);
+            Audio.Play(SfxType.Start);
 
             bool ComputeIsFrozen(bool anyGhostEaten) =>
-                TimerManager.IsRunning(TimerType.GameStart)
-                || TimerManager.IsRunning(TimerType.StartTimer)
-                || playDeathAnim || anyGhostEaten || pacman.HasDied
-                || !TimerManager.IsPaused(TimerType.LevelStart)
-                || !TimerManager.IsPaused(TimerType.GameOver)
+                Timers.IsRunning(TimerType.GameStart)
+                || Timers.IsRunning(TimerType.StartTimer)
+                || playDeathAnim
+                || anyGhostEaten
+                || pacman.HasDied
+                || !Timers.IsPaused(TimerType.LevelStart)
+                || !Timers.IsPaused(TimerType.GameOver)
                 || !transitionState.Equals(LevelTransitionState.None)
-                || !TimerManager.IsPaused(TimerType.LevelEnd);
+                || !Timers.IsPaused(TimerType.LevelEnd);
 
             while (!Raylib.WindowShouldClose())
             {
@@ -62,29 +117,30 @@ namespace PacManGame
                     ResetGame = false;
                     GameReset(pacman);
                 }
-                bool anyGhostEaten = ghosts.Any(g => g.DeathState.Equals(DiedTransitionState.JustDied));
+                bool anyGhostEaten = ghosts.Any(g =>
+                    g.DeathState.Equals(DiedTransitionState.JustDied)
+                );
                 if (anyGhostEaten)
                 {
-                    TimerManager.Resume(TimerType.GhostEaten);
-                    if (TimerManager.IsDone(TimerType.GhostEaten))
+                    Timers.Resume(TimerType.GhostEaten);
+                    if (Timers.IsDone(TimerType.GhostEaten))
                     {
-                        TimerManager.PauseAndReset(TimerType.GhostEaten);
+                        Timers.PauseAndReset(TimerType.GhostEaten);
                         foreach (var g in ghosts)
                             if (g.DeathState.Equals(DiedTransitionState.JustDied))
                                 g.DeathState = DiedTransitionState.LateDied;
-                        anyGhostEaten = false;   // pause is over as of this frame
+                        anyGhostEaten = false; // pause is over as of this frame
                     }
-
                 }
                 isFrozen = ComputeIsFrozen(anyGhostEaten);
 
-                MusicType currentMusic = DecideSiren(board, pacman, timer);
+                MusicType currentMusic = DecideSiren(board, pacman, schedule);
                 bool inLevelTransition = !transitionState.Equals(LevelTransitionState.None);
                 if (inLevelTransition || (isFrozen && !currentMusic.Equals(MusicType.Fright)))
-                    SoundManager.StopSiren();
+                    Audio.StopSiren();
                 else
-                    SoundManager.PlaySiren(currentMusic);
-                SoundManager.UpdateSiren();
+                    Audio.PlaySiren(currentMusic);
+                Audio.UpdateSiren();
                 // 2. Everyone uses that same, already-final isFrozen value.
                 CanChangeAnimation();
                 HandleInput(pacman);
@@ -96,33 +152,33 @@ namespace PacManGame
                     ghost.RecordPreviousTile();
 
                 pacman.UpdateLoop(isFrozen);
-               
+
                 if (board.isLevelFinished())
                 {
-                    PacManAnimFrameIndex = 2;
-                    
+                    PacManAnimFrameIndex = Constants.PacManFrames.ClosedMouth;
+
                     switch (transitionState)
                     {
                         case LevelTransitionState.None:
                             transitionState = LevelTransitionState.LevelEnding;
-                            TimerManager.ResumeAndReset(TimerType.LevelEnd);
+                            Timers.ResumeAndReset(TimerType.LevelEnd);
                             break;
 
                         case LevelTransitionState.LevelEnding:
-                            if (TimerManager.IsDone(TimerType.LevelEnd))
+                            if (Timers.IsDone(TimerType.LevelEnd))
                             {
-                                TimerManager.PauseAndReset(TimerType.LevelEnd);
-                                TimerManager.ResumeAndReset(TimerType.LevelStart);
+                                Timers.PauseAndReset(TimerType.LevelEnd);
+                                Timers.ResumeAndReset(TimerType.LevelStart);
                                 transitionState = LevelTransitionState.LevelStarting;
                             }
                             break;
 
                         case LevelTransitionState.LevelStarting:
-                            if (TimerManager.IsDone(TimerType.LevelStart))
+                            if (Timers.IsDone(TimerType.LevelStart))
                             {
-                                TimerManager.PauseAndReset(TimerType.LevelStart);
+                                Timers.PauseAndReset(TimerType.LevelStart);
                                 pacman.ResetForNextLevel();
-                                TimerManager.ResumeAndReset(TimerType.GameStart);
+                                Timers.ResumeAndReset(TimerType.GameStart);
                                 transitionState = LevelTransitionState.None;
                             }
                             break;
@@ -130,7 +186,7 @@ namespace PacManGame
                     isFrozen = ComputeIsFrozen(anyGhostEaten);
                 }
                 if (!pacman.IsValidMove(pacman.direction) && !playDeathAnim)
-                    PacManAnimFrameIndex = 1;
+                    PacManAnimFrameIndex = Constants.PacManFrames.AgainstWall;
 
                 foreach (var ghost in ghosts)
                     ghost.Move(isFrozen);
@@ -140,12 +196,12 @@ namespace PacManGame
 
                 if (pacman.HasDied)
                 {
-                    TimerManager.Resume(TimerType.PacManDeath);
-                    // SoundManager.Play(SfxType.Death_0);
-                    if (TimerManager.IsDone(TimerType.PacManDeath))
+                    Timers.Resume(TimerType.PacManDeath);
+                    // Audio.Play(SfxType.Death_0);
+                    if (Timers.IsDone(TimerType.PacManDeath))
                     {
-                        SoundManager.Play(SfxType.Death_0);
-                        TimerManager.PauseAndReset(TimerType.PacManDeath);
+                        Audio.Play(SfxType.Death0);
+                        Timers.PauseAndReset(TimerType.PacManDeath);
                         PacManAnimFrameIndex = 0;
                         playDeathAnim = true;
                         pacman.HasDied = false;
@@ -153,38 +209,43 @@ namespace PacManGame
                 }
                 if (pacman.LIVES == 0 && !playDeathAnim && !pacman.HasDied)
                 {
-                    TimerManager.Pause(TimerType.GameStart);
-                    TimerManager.Resume(TimerType.GameOver);
-                    if (TimerManager.IsDone(TimerType.GameOver))
+                    Timers.Pause(TimerType.GameStart);
+                    Timers.Resume(TimerType.GameOver);
+                    if (Timers.IsDone(TimerType.GameOver))
                     {
                         // DO WHATEVER WE NEED TO DO WHEN THE GAME ENDS
                         board.UpdateHighScore();
-                        TimerManager.PauseAndReset(TimerType.GameOver);
+                        Timers.PauseAndReset(TimerType.GameOver);
                         break;
                     }
                 }
 
-                timer.UpdateTimer(isFrozen);
-                TimerManager.Update();
+                schedule.UpdateTimer(isFrozen);
+                Timers.Update();
 
                 // Off-screen board updates must happen outside BeginDrawing/EndDrawing
-                GameDraw.UpdateBoardTexture(board);
+                Renderer.UpdateBoardTexture(board);
 
                 Raylib.BeginDrawing();
                 Raylib.ClearBackground(Color.Black);
 
-                GameDraw.DrawBoard(board, !TimerManager.IsPaused(TimerType.LevelStart));
-                GameDraw.DrawFruit(fruit, board.LEVEL);
-                if (!playDeathAnim && !TimerManager.IsRunning(TimerType.StartTimer) && TimerManager.IsPaused(TimerType.LevelStart) && TimerManager.IsPaused(TimerType.GameOver))
-                    GameDraw.DrawGhosts(ghosts, GhostAnimFrameIndex);
-                if (!TimerManager.IsRunning(TimerType.StartTimer) && TimerManager.IsPaused(TimerType.GameOver))
-                    GameDraw.DrawPacMan(pacman, PacManAnimFrameIndex, playDeathAnim);
-                GameDraw.DrawAllMessages(board, pacman);
+                Renderer.DrawBoard(board, !Timers.IsPaused(TimerType.LevelStart));
+                Renderer.DrawFruit(fruit, board.LEVEL);
+                if (
+                    !playDeathAnim
+                    && !Timers.IsRunning(TimerType.StartTimer)
+                    && Timers.IsPaused(TimerType.LevelStart)
+                    && Timers.IsPaused(TimerType.GameOver)
+                )
+                    Renderer.DrawGhosts(ghosts, GhostAnimFrameIndex);
+                if (!Timers.IsRunning(TimerType.StartTimer) && Timers.IsPaused(TimerType.GameOver))
+                    Renderer.DrawPacMan(pacman, PacManAnimFrameIndex, playDeathAnim);
+                Renderer.DrawAllMessages(board, pacman);
 
                 Raylib.EndMode2D();
                 Raylib.EndDrawing();
             }
-            GameDraw.UnloadBoardTexture();
+            Renderer.UnloadBoardTexture();
             Raylib.CloseWindow();
         }
 
@@ -200,21 +261,21 @@ namespace PacManGame
                 pacman.ChangeBufferDirection(Vector2D.Right);
         }
 
-        static MusicType DecideSiren(Board board, PacMan pacMan, LevelTimer timer)
+        static MusicType DecideSiren(Board board, PacMan pacMan, Schedule schedule)
         {
             if (pacMan.IsGhostRunningToHome())
                 return MusicType.Eyes;
-            else if (timer.IsFrightMode())
+            else if (schedule.IsFrightMode())
                 return MusicType.Fright;
             switch (board.RemainingDots)
             {
-                case > 104:
+                case > Constants.Audio.Siren1StartsAt:
                     return MusicType.Siren0;
-                case > 76:
+                case > Constants.Audio.Siren2StartsAt:
                     return MusicType.Siren1;
-                case > 34:
+                case > Constants.Audio.Siren3StartsAt:
                     return MusicType.Siren2;
-                case > 10:
+                case > Constants.Audio.Siren4StartsAt:
                     return MusicType.Siren3;
                 case >= 0:
                     return MusicType.Siren4;
@@ -222,58 +283,72 @@ namespace PacManGame
                     return MusicType.Siren0;
             }
         }
+
         public static void CanChangeAnimation()
         {
             if (isFrozen && !playDeathAnim)
             {
-                TimerManager.Pause(TimerType.PacManAnim);
-                TimerManager.Pause(TimerType.GhostAnim);
+                Timers.Pause(TimerType.PacManAnim);
+                Timers.Pause(TimerType.GhostAnim);
                 return;
             }
-            TimerManager.Resume(TimerType.PacManAnim);
-            TimerManager.Resume(TimerType.GhostAnim);
+            Timers.Resume(TimerType.PacManAnim);
+            Timers.Resume(TimerType.GhostAnim);
 
             if (!playDeathAnim)
-                IncrementPacManTimers(Sprites.PacmanDirectionList[0].Count, 3);
+                IncrementPacManTimers(
+                    Sprites.PacmanDirectionList[0].Count,
+                    Constants.Timers.PacManAnimFrames
+                );
             else
-                IncrementPacManTimers(Sprites.PacManDead.Count, 10);
+                IncrementPacManTimers(
+                    Sprites.PacManDead.Count,
+                    Constants.Timers.PacManDeathAnimFrames
+                );
 
             IncrementGhostTimer(Sprites.BlinkyDirectionList[0].Count);
 
-            if (TimerManager.IsDone(TimerType.PelletAnim))
-                TimerManager.ResetTimer(TimerType.PelletAnim);
+            if (Timers.IsDone(TimerType.PelletAnim))
+                Timers.ResetTimer(TimerType.PelletAnim);
         }
+
         public static void GameReset(PacMan pacMan)
         {
             playDeathAnim = false;
-            SoundManager.Play(SfxType.Death_1);
+            Audio.Play(SfxType.Death1);
             isFrozen = false;
             PacManAnimFrameIndex = Sprites.PacmanDirectionList[0].Count - 1;
-            TimerManager.ResumeAndReset(TimerType.GameStart);
+            Timers.ResumeAndReset(TimerType.GameStart);
             pacMan.ResetGame();
         }
 
         public static void IncrementPacManTimers(int AvailableFrames, int FrameBuffer)
         {
-            if (TimerManager.IsDone(TimerType.PacManAnim))
+            if (Timers.IsDone(TimerType.PacManAnim))
             {
                 PacManAnimFrameIndex = (PacManAnimFrameIndex + 1) % AvailableFrames;
                 if (PacManAnimFrameIndex + 1 == Sprites.PacManDead.Count)
                     ResetGame = true;
-                TimerManager.ResetTimer(TimerType.PacManAnim, FrameBuffer);
+                Timers.ResetTimer(TimerType.PacManAnim, FrameBuffer);
             }
         }
+
         public static void IncrementGhostTimer(int AvailableFrames)
         {
-            if (TimerManager.IsDone(TimerType.GhostAnim))
+            if (Timers.IsDone(TimerType.GhostAnim))
             {
                 GhostAnimFrameIndex = (GhostAnimFrameIndex + 1) % AvailableFrames;
-                TimerManager.ResetTimer(TimerType.GhostAnim);
+                Timers.ResetTimer(TimerType.GhostAnim);
             }
         }
 
         [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
+        private static extern int DwmSetWindowAttribute(
+            IntPtr hwnd,
+            int attribute,
+            ref int value,
+            int valueSize
+        );
 
         private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
@@ -283,7 +358,12 @@ namespace PacManGame
                 return;
             IntPtr hwnd = (IntPtr)Raylib.GetWindowHandle();
             int enabled = 1;
-            DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref enabled, sizeof(int));
+            _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_USE_IMMERSIVE_DARK_MODE,
+                ref enabled,
+                sizeof(int)
+            );
         }
     }
 }

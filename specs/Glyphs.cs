@@ -10,25 +10,21 @@ namespace PacManGame
         Cyan,
         Orange,
         Salmon,
-        Yellow
+        Yellow,
     }
 
-    static class TextSprites
+    static class Glyphs
     {
-        private const int TileSize = 8;
-
-        // Top-to-bottom order of the solid-color blocks in the sprite sheet.
-        // (Verified by sampling one pixel per block: each block is a single
-        // flat RGB value, no anti-aliasing.)
+        private const int TileSize = Constants.Display.TileSize;
         private static readonly TextColor[] ColorOrder =
         {
-            TextColor.White,   // (224,221,255)
-            TextColor.Red,     // (255,  0,  0)
-            TextColor.Pink,    // (252,181,255)
-            TextColor.Cyan,    // (  0,255,255)
-            TextColor.Orange,  // (248,187, 85)
-            TextColor.Salmon,  // (250,185,176)
-            TextColor.Yellow,  // (255,255,  0)
+            TextColor.White, // (224,221,255)
+            TextColor.Red, // (255,  0,  0)
+            TextColor.Pink, // (252,181,255)
+            TextColor.Cyan, // (  0,255,255)
+            TextColor.Orange, // (248,187, 85)
+            TextColor.Salmon, // (250,185,176)
+            TextColor.Yellow, // (255,255,  0)
         };
 
         // Each color block is 4 rows of 8x8 tiles, 16 tiles wide.
@@ -38,19 +34,18 @@ namespace PacManGame
         // instead of overwriting those dictionary entries.
         private static readonly string[] RowChars =
         {
-            "ABCDEFGHIJKLMNO",     // row 0, cols 0-14
-            "PQRSTUVWXYZ!\u00A9",  // row 1, cols 0-12  (\u00A9 = ©)
-            "0123456789/-\"",      // row 2, cols 0-12
-            "namco",                // row 3, cols 0-4
+            "ABCDEFGHIJKLMNO",
+            "PQRSTUVWXYZ!\u00A9",
+            "0123456789/-\"",
+            "namco",
         };
-
         private const int PtsRow = 1;
         private const int PtsStartCol = 13;
 
         public static readonly Dictionary<TextColor, Dictionary<char, Rectangle>> CharMap;
         public static readonly Dictionary<TextColor, List<Rectangle>> PtsMap;
 
-        static TextSprites()
+        static Glyphs()
         {
             CharMap = new Dictionary<TextColor, Dictionary<char, Rectangle>>();
             PtsMap = new Dictionary<TextColor, List<Rectangle>>();
@@ -87,8 +82,6 @@ namespace PacManGame
             }
         }
 
-        // Looks up a single glyph, falling back to the opposite case
-        // (letters are uppercase except "namco", which is lowercase).
         public static Rectangle GetChar(TextColor color, char ch)
         {
             var dict = CharMap[color];
@@ -99,7 +92,6 @@ namespace PacManGame
             return dict[alt];
         }
 
-        // Full run of rectangles for an arbitrary string, e.g. "100" or "PACMAN".
         public static List<Rectangle> GetString(TextColor color, string text)
         {
             var rects = new List<Rectangle>(text.Length);
@@ -107,6 +99,7 @@ namespace PacManGame
                 rects.Add(GetChar(color, ch));
             return rects;
         }
+
         public static List<Rectangle> GetPts(TextColor color) => PtsMap[color];
     }
 }
