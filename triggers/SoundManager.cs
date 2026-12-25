@@ -23,6 +23,11 @@ namespace PacManGame
     }
     public static class SoundManager
     {
+#if WEB
+        const string Ext = ".ogg"; // same sounds, compressed for download (web/sounds)
+#else
+        const string Ext = ".wav";
+#endif
         static readonly Dictionary<SfxType, Sound> sounds = new();
         static readonly Dictionary<MusicType, Music> music = new();
         static bool DotToggle;
@@ -36,23 +41,23 @@ namespace PacManGame
             Raylib.InitAudioDevice();
 
             // Load sound effects
-            sounds[SfxType.EatDot_0] = Raylib.LoadSound("assets/sounds/eat_dot_0.wav");
-            sounds[SfxType.EatDot_1] = Raylib.LoadSound("assets/sounds/eat_dot_1.wav");
-            sounds[SfxType.EatGhost] = Raylib.LoadSound("assets/sounds/eat_ghost.wav");
-            sounds[SfxType.EatFruit] = Raylib.LoadSound("assets/sounds/eat_fruit.wav");
-            sounds[SfxType.ExtraLife] = Raylib.LoadSound("assets/sounds/extend.wav");
-            sounds[SfxType.Death_0] = Raylib.LoadSound("assets/sounds/death_0.wav");
-            sounds[SfxType.Death_1] = Raylib.LoadSound("assets/sounds/death_1.wav");
-            sounds[SfxType.Start] = Raylib.LoadSound("assets/sounds/start.wav");
+            sounds[SfxType.EatDot_0] = Raylib.LoadSound("assets/sounds/eat_dot_0" + Ext);
+            sounds[SfxType.EatDot_1] = Raylib.LoadSound("assets/sounds/eat_dot_1" + Ext);
+            sounds[SfxType.EatGhost] = Raylib.LoadSound("assets/sounds/eat_ghost" + Ext);
+            sounds[SfxType.EatFruit] = Raylib.LoadSound("assets/sounds/eat_fruit" + Ext);
+            sounds[SfxType.ExtraLife] = Raylib.LoadSound("assets/sounds/extend" + Ext);
+            sounds[SfxType.Death_0] = Raylib.LoadSound("assets/sounds/death_0" + Ext);
+            sounds[SfxType.Death_1] = Raylib.LoadSound("assets/sounds/death_1" + Ext);
+            sounds[SfxType.Start] = Raylib.LoadSound("assets/sounds/start" + Ext);
 
             // Load music streams (sirens)
-            music[MusicType.Siren0] = Raylib.LoadMusicStream("assets/sounds/siren0_full.wav");
-            music[MusicType.Siren1] = Raylib.LoadMusicStream("assets/sounds/siren1.wav");
-            music[MusicType.Siren2] = Raylib.LoadMusicStream("assets/sounds/siren2_full.wav");
-            music[MusicType.Siren3] = Raylib.LoadMusicStream("assets/sounds/siren3_full.wav");
-            music[MusicType.Siren4] = Raylib.LoadMusicStream("assets/sounds/siren4_full.wav");
-            music[MusicType.Fright] = Raylib.LoadMusicStream("assets/sounds/fright_full.wav");
-            music[MusicType.Eyes] = Raylib.LoadMusicStream("assets/sounds/eyes_full.wav");
+            music[MusicType.Siren0] = Raylib.LoadMusicStream("assets/sounds/siren0_full" + Ext);
+            music[MusicType.Siren1] = Raylib.LoadMusicStream("assets/sounds/siren1" + Ext);
+            music[MusicType.Siren2] = Raylib.LoadMusicStream("assets/sounds/siren2_full" + Ext);
+            music[MusicType.Siren3] = Raylib.LoadMusicStream("assets/sounds/siren3_full" + Ext);
+            music[MusicType.Siren4] = Raylib.LoadMusicStream("assets/sounds/siren4_full" + Ext);
+            music[MusicType.Fright] = Raylib.LoadMusicStream("assets/sounds/fright_full" + Ext);
+            music[MusicType.Eyes] = Raylib.LoadMusicStream("assets/sounds/eyes_full" + Ext);
 
         }
 

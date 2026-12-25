@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PacManGame</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);WEB</DefineConstants>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <WasmBuildNative>true</WasmBuildNative>
+    <!-- Sprites and sounds are embedded in the .wasm, at the paths the game opens them by -->
+    <EmccExtraLDFlags>-sUSE_GLFW=3 --embed-file ../assets/sprites@/assets/sprites --embed-file sounds@/assets/sounds</EmccExtraLDFlags>
+    <!-- Debug builds aren't trimmed, so they reference all of Raylib-cs, including the 3D
+         functions left out of raylib.a. Release still fails the build on a missing function. -->
+    <WasmAllowUndefinedSymbols Condition="'$(Configuration)' == 'Debug'">true</WasmAllowUndefinedSymbols>
+  </PropertyGroup>
+
+  <!-- Keep the download small: drop runtime features the game never uses -->
+  <PropertyGroup>
+    <TrimMode>full</TrimMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport Condition="'$(Configuration)' == 'Release'">false</DebuggerSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../**/*.cs" Exclude="../web/**;../bin/**;../obj/**" LinkBase="game" />
+    <PackageReference Include="Raylib-cs" Version="8.0.0" />
+    <!-- raylib 6.0, built by native/build-raylib.sh. The file name must match Raylib-cs's DllImport("raylib") -->
+    <NativeFileReference Include="native/raylib.a" />
+  </ItemGroup>
+
+</Project>

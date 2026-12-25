@@ -14,6 +14,18 @@ Got most of the groundwork from [The Pac-Man Dossier by Jamey Pittman](https://p
   </tr>
 </table>
 
+## Running It
+
+Desktop: `dotnet run`
+
+Web: the same C# compiled to WebAssembly, in `web/`. Needs the .NET WebAssembly tools once: `dotnet workload install wasm-tools`
+
+```
+cd web
+dotnet run                  # play locally
+dotnet publish -c Release   # static site in bin/Release/net10.0/publish/wwwroot
+```
+
 ## What's Left
 
 - Intricate ghost house logic (global/local dot counters, mentioned in dossier still needs finishing)
@@ -25,7 +37,6 @@ Got most of the groundwork from [The Pac-Man Dossier by Jamey Pittman](https://p
 ## Future Work
 
 - Bring in Ms. Pac-Man since most of the groundwork is already there
-- Migrate it over to JavaScript so it can actually be deployed somewhere
 
 ## Reference / Assets
 
