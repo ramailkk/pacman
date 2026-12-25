@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pac-Man</title>
+  <link rel="icon" href="icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body { display: grid; place-items: center; }
+    #canvas, #start { grid-area: 1 / 1; }
+    #canvas { image-rendering: pixelated; outline: none; } /* sized by main.js */
+    #start { z-index: 1; color: #ff0; font: 20px monospace; background: none; border: 0; padding: 2em; cursor: pointer; }
+  </style>
+  <script type="importmap"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <canvas id="canvas" width="448" height="576" tabindex="-1"></canvas>
+  <button id="start">LOADING...</button>
+</body>
+</html>

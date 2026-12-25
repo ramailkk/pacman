@@ -12,14 +12,13 @@ namespace PacManGame
 
         public static class Paths
         {
-            public const string Icon = "assets/icons/Pacman.png";
             public const string SpriteSheet = "assets/sprites/AllSprites.png";
             public const string TextSheet = "assets/sprites/text.png";
             public const string FullBoard = "assets/sprites/full_board.png";
             public const string EmptyBoard = "assets/sprites/empty_board.png";
             public const string WhiteBoard = "assets/sprites/white_board.png";
             public const string SoundsDirectory = "assets/sounds";
-            public const string SoundExtension = ".wav";
+            public const string SoundExtension = ".ogg";
             public const string SaveDirectory = "save";
             public const string HighScoreFile = SaveDirectory + "/highscore.txt";
         }

@@ -1,49 +1,32 @@
-using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.JavaScript;
 using Raylib_cs;
 
 namespace PacManGame
 {
-    /// <summary>Desktop start-up: opens the window and runs the game until it ends.</summary>
-    static class Program
+    /// <summary>
+    /// Browser start-up. A web page can't block in a loop, so wwwroot/main.js calls these.
+    /// </summary>
+    static partial class Program
     {
-        static void Main()
+        static void Main() { }
+
+        [JSExport]
+        internal static void Start(int savedHighScore)
         {
+            Raylib.SetTraceLogLevel(TraceLogLevel.Warning); // keep the browser console quiet
             Game.Initialize();
-            Image icon = Raylib.LoadImage(Constants.Paths.Icon);
-            Raylib.SetWindowIcon(icon);
-            Raylib.UnloadImage(icon);
-            Raylib.SetTargetFPS(Constants.Display.TargetFps);
-            EnableDarkTitleBar();
-
             Game.NewGame();
-            while (!Raylib.WindowShouldClose() && Game.UpdateFrame()) { }
-
-            Renderer.UnloadBoardTexture();
-            Raylib.CloseWindow();
+            Game.HighScore = Math.Max(Game.HighScore, savedHighScore);
         }
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(
-            IntPtr hwnd,
-            int attribute,
-            ref int value,
-            int valueSize
-        );
-
-        private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-
-        static unsafe void EnableDarkTitleBar()
+        [JSExport]
+        internal static void Frame()
         {
-            if (!OperatingSystem.IsWindows())
-                return;
-            IntPtr hwnd = (IntPtr)Raylib.GetWindowHandle();
-            int enabled = 1;
-            _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_USE_IMMERSIVE_DARK_MODE,
-                ref enabled,
-                sizeof(int)
-            );
+            if (!Game.UpdateFrame())
+                Game.NewGame();
         }
+
+        [JSExport]
+        internal static int GetHighScore() => Game.HighScore;
     }
 }

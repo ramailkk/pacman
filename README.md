@@ -14,6 +14,27 @@ Got most of the groundwork from [The Pac-Man Dossier by Jamey Pittman](https://p
   </tr>
 </table>
 
+## The Web Branch
+
+This branch is only the browser version: the same C#, compiled to WebAssembly. Every push to it deploys to GitHub Pages. The desktop game lives on `main`.
+
+Run it locally (`wasm-tools` is a one-time install):
+
+```
+dotnet workload install wasm-tools
+dotnet run
+```
+
+Bring in the latest changes from `main` and deploy them:
+
+```
+git switch web
+git merge main
+git push
+```
+
+Sounds are OGG here and WAV on `main`, so a new or changed sound needs converting: `ffmpeg -i new.wav -c:a libvorbis -q:a 5 assets/sounds/new.ogg`
+
 ## What's Left
 
 - Intricate ghost house logic (global/local dot counters, mentioned in dossier still needs finishing)
@@ -25,7 +46,6 @@ Got most of the groundwork from [The Pac-Man Dossier by Jamey Pittman](https://p
 ## Future Work
 
 - Bring in Ms. Pac-Man since most of the groundwork is already there
-- Migrate it over to JavaScript so it can actually be deployed somewhere
 
 ## Reference / Assets
 
