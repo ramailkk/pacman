@@ -25,13 +25,9 @@ Got most of the groundwork from [The Pac-Man Dossier by Jamey Pittman](https://p
 ## Future Work
 
 - Bring in Ms. Pac-Man since most of the groundwork is already there
-- Migrate it over to JavaScript so it can actually be deployed somewhere
 
 ## Reference / Assets
 
 - Dossier: https://pacman.holenet.info
 - Sprites: https://www.spriters-resource.com/arcade/pacman
 - Sounds: https://sounds.spriters-resource.com/arcade/pacman
-
-## Built With
-- RayLib (C#)
