@@ -31,7 +31,7 @@ namespace PacManGame
         {
             Fruit.SetInActive(false);
             base.Initialize();
-            MULT = 1;
+            MULT = 0;
             bufferDirection = Vector2D.Zero;
             direction = Vector2D.Left;
             FreezeFramesRemaining = 0;
@@ -212,7 +212,7 @@ namespace PacManGame
                 FreezeFramesRemaining = Constants.Gameplay.PowerPelletFreezeFrames;
                 EatenDotCounter++;
                 EatenGhostsCounter = 0;
-                MULT = 1;
+                MULT = 0;
                 schedule.InitiateFrightTimer();
                 foreach (var ghost in ghosts)
                 {
